@@ -1,8 +1,5 @@
-import { metalAlloys, metals } from "./data";
+import { metalAlloys, metals } from "./data.js";
 const fieldLabels = {
-    shapeId: "Форма проката",
-    metalId: "Металл",
-    alloyId: "Сплав",
     width: "Ширина",
     height: "Высота",
     s: "Толщина стенки",
@@ -11,7 +8,7 @@ const fieldLabels = {
     quantity: "Количество листов",
     length: "Длина",
 };
-const requiredByShape = {
+export const requiredByShape = {
     1: ["width", "height", "s", "s2", "length"], // Балка
     2: ["width", "length"], // Квадрат
     3: ["diameter", "length"], // Круг
@@ -23,122 +20,101 @@ const requiredByShape = {
     9: ["width", "height", "s", "length"], // Швеллер
     10: ["diameter", "length"], // Шестигранник
 };
-const ensurePositive = (value, label, errors) => {
-    if (!(value > 0)) {
-        errors.push(`${label} должно быть больше нуля`);
+const MM_PER_METRE = 1000;
+const MM2_PER_M2 = MM_PER_METRE ** 2;
+// At 10²¹ JavaScript switches to exponential notation even when using toFixed.
+const FIXED_POINT_LIMIT = 1e21;
+function invalid(...errors) {
+    return { weight: "0.00", errors };
+}
+export function calculateWeight(input) {
+    var _a;
+    const { shapeId, metalId, alloyId } = input;
+    if (!Object.prototype.hasOwnProperty.call(requiredByShape, shapeId) ||
+        !Number.isInteger(shapeId)) {
+        return invalid("Неизвестная форма проката");
     }
-};
-const getDensity = (metalId, alloyId) => {
-    if (alloyId && alloyId > 0) {
-        const alloy = metalAlloys.find((item) => item.id === alloyId);
-        if (alloy) {
-            return alloy.density;
+    const errors = [];
+    for (const field of requiredByShape[shapeId]) {
+        const value = input[field];
+        if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+            errors.push(`Поле «${fieldLabels[field]}» должно содержать положительное конечное число`);
+        }
+        else if (field === "quantity" && !Number.isSafeInteger(value)) {
+            errors.push("Количество листов должно быть целым числом в допустимом диапазоне");
         }
     }
+    if (errors.length)
+        return invalid(...errors);
     const metal = metals.find((item) => item.id === metalId);
-    if (!metal) {
-        throw new Error("Неизвестный металл");
+    if (!metal)
+        return invalid("Неизвестный металл");
+    let density = metal.density;
+    if (alloyId != null && alloyId !== 0) {
+        const alloy = metalAlloys.find((item) => item.id === alloyId && item.metalId === metalId);
+        if (!alloy)
+            return invalid("Сплав не найден для выбранного металла");
+        density = alloy.density;
     }
-    return metal.density;
-};
-const round2 = (value) => Math.round(value * 100) / 100;
-export const calculateWeight = (input) => {
-    const errors = [];
-    const normalize = (value) => Number.isFinite(value !== null && value !== void 0 ? value : NaN) ? Math.abs(value) : 0;
-    const width = normalize(input.width);
-    const height = normalize(input.height);
-    const s = normalize(input.s);
-    const s2 = normalize(input.s2);
-    const diameter = normalize(input.diameter);
-    const quantity = normalize(input.quantity);
-    const length = normalize(input.length);
-    // Проверяем обязательные поля
-    requiredByShape[input.shapeId].forEach((field) => {
-        var _a;
-        ensurePositive((_a = {
-            width,
-            height,
-            s,
-            s2,
-            diameter,
-            quantity,
-            length,
-        }[field]) !== null && _a !== void 0 ? _a : 0, fieldLabels[field], errors);
-    });
-    if (errors.length) {
-        return { weight: "0.00", errors };
+    const { width = 0, height = 0, s = 0, s2 = 0, diameter = 0, quantity = 0 } = input;
+    let lengthMetres = (_a = input.length) !== null && _a !== void 0 ? _a : 0;
+    let areaMm2;
+    switch (shapeId) {
+        case 1: // Две полки и стенка двутавра между ними.
+            if (width < s2)
+                errors.push("Ширина балки должна быть не меньше толщины стенки s2");
+            if (height < 2 * s)
+                errors.push("Высота балки должна быть не меньше двух толщин полки");
+            areaMm2 = 2 * width * s + (height - 2 * s) * s2;
+            break;
+        case 2:
+            areaMm2 = width ** 2;
+            break;
+        case 3:
+            areaMm2 = Math.PI * (diameter / 2) ** 2;
+            break;
+        case 4: // Стопка листов: площадь одного листа × суммарная толщина.
+            areaMm2 = width * height;
+            lengthMetres = (s / MM_PER_METRE) * quantity;
+            break;
+        case 5:
+            areaMm2 = width * s;
+            break;
+        case 6:
+            if (diameter < 2 * s)
+                return invalid("Диаметр трубы должен быть не меньше двух толщин стенки");
+            areaMm2 = Math.PI * s * (diameter - s);
+            break;
+        case 7:
+            if (Math.min(width, height) < 2 * s) {
+                return invalid("Обе стороны профильной трубы должны быть не меньше двух толщин стенки");
+            }
+            areaMm2 = 2 * s * (width + (height - 2 * s));
+            break;
+        case 8:
+            if (Math.min(width, height) < s)
+                return invalid("Обе стороны уголка должны быть не меньше его толщины");
+            areaMm2 = s * (width + (height - s));
+            break;
+        case 9: // Горизонтальное основание и две боковые стенки на чертеже.
+            if (width < 2 * s || height < s) {
+                return invalid("Ширина швеллера должна быть не меньше двух толщин стенки, высота — не меньше одной");
+            }
+            areaMm2 = s * (width + 2 * (height - s));
+            break;
+        case 10:
+            areaMm2 = (Math.sqrt(3) / 2) * diameter ** 2;
+            break;
     }
-    let volume = 0;
-    switch (input.shapeId) {
-        case 1: // Балка
-            if (width < s2) {
-                errors.push(`Балка: ширина должна быть ≥ толщине стенки s2 (${width} < ${s2})`);
-            }
-            if (height < s * 2) {
-                errors.push(`Балка: высота должна быть ≥ 2 × толщине стенки (${height} < ${s * 2})`);
-            }
-            if (!errors.length) {
-                volume =
-                    ((width * height - (2 * (height - 2 * s) * (width - s2)) / 2) / 1000000) * length;
-            }
-            break;
-        case 2: // Квадрат
-            volume = (width ** 2 / 1000000) * length;
-            break;
-        case 3: // Круг
-            volume = ((Math.PI * diameter ** 2) / 4 / 1000000) * length;
-            break;
-        case 4: // Лист
-            volume = (((width * height) / 1000000) * s * quantity) / 1000;
-            break;
-        case 5: // Полоса
-            volume = ((width * length) / 1000000) * s;
-            break;
-        case 6: // Труба круглая
-            if (diameter < s * 2) {
-                errors.push(`Труба: диаметр должен быть ≥ 2 × толщине стенки (${diameter} < ${s * 2})`);
-            }
-            else {
-                volume = ((Math.PI * (diameter ** 2 - (diameter - s * 2) ** 2)) / 4 / 1000000) * length;
-            }
-            break;
-        case 7: // Труба профильная
-            if (Math.min(width, height) < s * 2) {
-                errors.push(`Профильная труба: стороны должны быть ≥ 2 × толщине стенки (min=${Math.min(width, height)}, требуется ≥ ${s * 2})`);
-            }
-            else {
-                volume = ((width * height - (width - s * 2) * (height - s * 2)) / 1000000) * length;
-            }
-            break;
-        case 8: // Уголок
-            if (Math.min(width, height) < s) {
-                errors.push(`Уголок: стороны должны быть ≥ толщине стенки (min=${Math.min(width, height)}, требуется ≥ ${s})`);
-            }
-            else {
-                volume = ((width * s + (height - s) * s) / 1000000) * length;
-            }
-            break;
-        case 9: // Швеллер
-            if (width < s * 2 || height < s) {
-                errors.push(`Швеллер: ширина ≥ 2 × стенке и высота ≥ стенке (width=${width}, height=${height}, wall=${s})`);
-            }
-            else {
-                volume = ((width * s + (height - s) * s * 2) / 1000000) * length;
-            }
-            break;
-        case 10: // Шестигранник
-            volume = 2 * 3 ** 0.5 * (diameter / 2000) ** 2 * length;
-            break;
-        default:
-            errors.push("Неизвестная форма");
+    if (errors.length)
+        return invalid(...errors);
+    const kilograms = (areaMm2 / MM2_PER_M2) * lengthMetres * density;
+    if (!Number.isFinite(kilograms) || kilograms >= FIXED_POINT_LIMIT) {
+        return invalid("Масса выходит за пределы числового диапазона");
     }
-    if (errors.length) {
-        return { weight: "0.00", errors };
-    }
-    const density = getDensity(input.metalId, input.alloyId);
-    const weight = round2(volume * density).toFixed(2);
-    return { weight, errors };
-};
+    const rounded = kilograms < Number.MAX_SAFE_INTEGER / 100 ? Math.round(kilograms * 100) / 100 : kilograms;
+    return { weight: rounded.toFixed(2), errors: [] };
+}
 export const defaultInput = {
     shapeId: 1,
     metalId: 1,

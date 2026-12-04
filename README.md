@@ -1,22 +1,18 @@
-# expotion-metal-calculator
+![Калькулятор массы металлопроката от Expotion](https://raw.githubusercontent.com/expotion/expotion-metal-calculator/a49226d49e8f8b9adbeab80b61b96c7ed661d4d8/public/calculator-banner.png)
 
-[![npm version](https://img.shields.io/npm/v/expotion-metal-calculator.svg)](https://www.npmjs.com/package/expotion-metal-calculator)
-[![npm downloads](https://img.shields.io/npm/dm/expotion-metal-calculator.svg)](https://www.npmjs.com/package/expotion-metal-calculator)
-[![license](https://img.shields.io/npm/l/expotion-metal-calculator.svg)](https://github.com/izumitellur/expotion-metal-calculator/blob/main/LICENCE)
+# Калькулятор массы металлопроката
 
-Калькулятор массы металлопроката на React/Next.js с встроенными данными (металлы, сплавы, профили, плотности). Все SVG-иконки вшиты в компонент — работает из коробки.
+[![npm](https://img.shields.io/npm/v/expotion-metal-calculator.svg)](https://www.npmjs.com/package/expotion-metal-calculator)
 
-<p align="center">
-  <img src="./public/show.jpg" alt="expotion-metal-calculator" width="720">
-</p>
+React-компонент и функция для расчёта теоретической массы металлопроката в килограммах. Выберите профиль и материал, введите размеры по чертежу. Масса пересчитывается при вводе. Чертежи, стили и справочник плотностей входят в пакет.
 
 ## Установка
+
+В проекте с React и React DOM версии 18 или 19 выполните:
 
 ```bash
 npm install expotion-metal-calculator
 ```
-
-## Использование
 
 ```tsx
 import { MetalCalculator } from "expotion-metal-calculator";
@@ -26,35 +22,66 @@ export default function Page() {
 }
 ```
 
-## Описание
+Виджет работает в React-приложениях, в том числе в Next.js. Форма появляется в браузере после гидрации. Стили формы изолированы в Shadow DOM.
 
-- **Что это:** UI-компонент для расчёта теоретического веса металлопроката (балка, труба, лист и т.д.) с моментальным перерасчётом
-- **Профили:** двутавр, квадрат, круг, лист, полоса, труба круглая/профильная, уголок, швеллер, шестигранник
-- **Данные:** встроенные русские наименования металлов/сплавов и их плотности
-- **CSS-in-JS:** все стили встроены, импортировать CSS не нужно
-- **SVG:** все чертежи вшиты в компонент, ничего копировать не нужно
+![Двутавровая балка в калькуляторе](https://raw.githubusercontent.com/expotion/expotion-metal-calculator/a49226d49e8f8b9adbeab80b61b96c7ed661d4d8/public/show.jpg)
 
-## Экспорты
+## Расчёт без интерфейса
 
-```tsx
-// Компонент
-import { MetalCalculator } from "expotion-metal-calculator";
+Квадратный стальной пруток со стороной 20 мм и длиной 6 м при плотности 7800 кг/м³ весит 18,72 кг.
 
-// Функция расчёта
-import { calculateWeight, defaultInput } from "expotion-metal-calculator";
+```ts
+import { calculateWeight } from "expotion-metal-calculator";
 
-// Данные
-import { metalAlloys, metals, metalShapes } from "expotion-metal-calculator";
-
-// Типы
-import type { CalculatorInput, CalculatorResult, ShapeId } from "expotion-metal-calculator";
+const result = calculateWeight({
+  shapeId: 2,
+  metalId: 1,
+  alloyId: null,
+  width: 20,
+  length: 6,
+});
+// { weight: "18.72", errors: [] }
 ```
 
-## Ссылки
+`weight` — строка с массой в килограммах, округлённой до сотых. Проверяйте массив `errors`: при ошибке функция возвращает `"0.00"` и сообщения на русском языке. Маленькая положительная масса тоже может округлиться до нуля.
 
-- **npm:** [npmjs.com/package/expotion-metal-calculator](https://www.npmjs.com/package/expotion-metal-calculator)
-- **GitHub:** [github.com/izumitellur/expotion-metal-calculator](https://github.com/izumitellur/expotion-metal-calculator)
+### Размеры профиля
 
-## Лицензия
+Поперечные размеры задаются в **миллиметрах**, длина проката `length` — в **метрах**. У листа оба размера задаются в миллиметрах, а `quantity` означает число одинаковых листов.
 
-MIT © 2022 Ringil (оригинальный Django-пакет) · © 2025 [expotion.tech](https://expotion.tech) · [zaitsv.dev](https://zaitsv.dev)
+| ID | Профиль | Параметры |
+| --- | --- | --- |
+| 1 | Двутавровая балка | `width`, `height`, `s` — толщина полки, `s2` — толщина стенки, `length` |
+| 2 | Квадрат | `width` — сторона, `length` |
+| 3 | Круг | `diameter`, `length` |
+| 4 | Лист | `width`, `height`, `s`, `quantity` |
+| 5 | Полоса | `width`, `s`, `length` |
+| 6 | Круглая труба | `diameter` — наружный диаметр, `s`, `length` |
+| 7 | Профильная труба | `width`, `height` — наружные размеры, `s`, `length` |
+| 8 | Уголок | `width`, `height`, `s`, `length` |
+| 9 | Швеллер | `width`, `height`, `s`, `length` |
+| 10 | Шестигранник | `diameter` — размер под ключ между параллельными гранями, `length` |
+
+Расчёт использует идеализированное сечение и справочную плотность. Радиусы скругления, допуски прокатки и отклонения плотности конкретной партии влияют на фактическую массу.
+
+В пакете доступны массивы `metalShapes`, `metals` и `metalAlloys`. У каждой марки сплава есть `metalId` и плотность в кг/м³. Передайте `alloyId: null`, чтобы использовать плотность выбранного металла. Для TypeScript экспортируются `ShapeId`, `CalculatorInput` и `CalculatorResult`. Начальные значения формы доступны в `defaultInput`.
+
+## Локальный запуск
+
+```bash
+npm ci
+npm run dev
+```
+
+Демо откроется по адресу, который выведет Next.js. Для проверки перед выпуском выполните:
+
+```bash
+npm run lint
+npm test
+npm run build:demo
+npm pack --dry-run
+```
+
+## Авторы и лицензия
+
+MIT. Оригинальный Django-пакет — Ringil (2022). React-версия — [Expotion](https://expotion.tech) и [zaitsv.dev](https://zaitsv.dev) (2025).

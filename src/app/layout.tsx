@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Калькулятор массы металлопроката",
-  description: "Next.js 15 — расчёт массы металла с встроенными данными на русском языке",
+  title: "Калькулятор массы металлопроката — Expotion",
+  description: "Расчёт теоретической массы по размерам профиля и плотности металла или сплава.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ru">
-      <body>
-        <main className="page">{children}</main>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
