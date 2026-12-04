@@ -1,262 +1,251 @@
-const colors = {
-    bg: "#0b0b0f",
-    panel: "#111119",
-    panel2: "#161620",
-    border: "#252530",
-    text: "#e9e9f0",
-    muted: "#a1a1b5",
-    accent: "#f0f0f5",
-    accent2: "#8ae0ff",
-    danger: "#ff6b6b",
-    black: "#000000",
-    inputBg: "#0f0f18",
-    cardBg: "#18181b",
-};
-const fontFamily = `"IBM Plex Sans", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif`;
-export const styles = {
-    root: {
-        fontFamily,
-        colorScheme: "dark",
-        boxSizing: "border-box",
-        color: colors.text,
-    },
-    card: {
-        width: "min(100%, 1200px)",
-        background: colors.cardBg,
-        border: `1px solid ${colors.border}`,
-        borderRadius: 0,
-        padding: 28,
-        boxShadow: "0 20px 60px rgba(0, 0, 0, 0.45)",
-    },
-    shapeNav: {
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
-        gap: 8,
-        margin: "18px 0 12px",
-    },
-    shapeTab: {
-        background: colors.black,
-        borderWidth: 1,
-        borderStyle: "solid",
-        borderColor: colors.border,
-        color: colors.text,
-        padding: "10px 12px",
-        borderRadius: 0,
-        cursor: "pointer",
-        transition: "border-color 150ms ease, color 150ms ease, transform 150ms ease",
-        minHeight: 52,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        textAlign: "center",
-        fontFamily,
-        fontSize: 14,
-    },
-    shapeTabActive: {
-        borderColor: colors.accent,
-        color: colors.accent,
-    },
-    body: {
-        display: "grid",
-        gridTemplateColumns: "1.1fr 1.4fr",
-        gap: 20,
-        alignItems: "stretch",
-        marginTop: 12,
-    },
-    bodyMobile: {
-        gridTemplateColumns: "1fr",
-    },
-    drawingPanel: {
-        background: "rgba(255, 255, 255, 0.02)",
-        border: `1px solid ${colors.border}`,
-        borderRadius: 0,
-        padding: 16,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    drawingBox: {
-        width: "100%",
-        background: colors.black,
-        border: `1px dashed ${colors.border}`,
-        borderRadius: 0,
-        padding: 16,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    shapeIcon: {
-        width: "100%",
-        height: "auto",
-        maxHeight: 520,
-        objectFit: "contain",
-    },
-    formPanel: {
-        display: "flex",
-        flexDirection: "column",
-        gap: 14,
-    },
-    materialBlock: {
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-        gap: 12,
-    },
-    fieldsBlock: {
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
-        gap: 12,
-    },
-    field: {
-        display: "flex",
-        flexDirection: "column",
-        gap: 6,
-        background: "rgba(255, 255, 255, 0.02)",
-        border: `1px solid ${colors.border}`,
-        borderRadius: 0,
-        padding: "10px 12px",
-    },
-    fieldCompact: {
-        padding: "8px 10px",
-    },
-    label: {
-        color: colors.muted,
-        fontSize: 13,
-    },
-    input: {
-        width: "100%",
-        padding: "10px 12px",
-        borderWidth: 1,
-        borderStyle: "solid",
-        borderColor: colors.border,
-        borderRadius: 0,
-        background: colors.inputBg,
-        color: colors.text,
-        fontSize: 15,
-        fontFamily,
-        outline: "none",
-    },
-    inputFocus: {
-        outline: `1px solid ${colors.accent2}`,
-        borderColor: colors.accent2,
-    },
-    resultBlock: {
-        display: "flex",
-        flexWrap: "wrap",
-        gap: 12,
-        alignItems: "flex-end",
-    },
-    weightCell: {
-        display: "flex",
-        flexDirection: "column",
-        gap: 6,
-        flex: 1,
-    },
-    weightDisplay: {
-        minHeight: 56,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        padding: "12px 18px",
-        border: `1px solid ${colors.border}`,
-        background: colors.inputBg,
-        color: colors.text,
-        fontSize: 28,
-        fontWeight: 700,
-    },
-    weightLabel: {
-        color: colors.muted,
-        fontSize: 13,
-    },
-    actions: {
-        display: "flex",
-        gap: 10,
-        flexWrap: "wrap",
-        justifyContent: "flex-end",
-    },
-    btn: {
-        cursor: "pointer",
-        borderWidth: 1,
-        borderStyle: "solid",
-        borderColor: "transparent",
-        borderRadius: 0,
-        padding: "16px 20px",
-        fontSize: 15,
-        fontWeight: 600,
-        fontFamily,
-        transition: "transform 150ms ease, background 150ms ease, border-color 150ms ease",
-        height: 56,
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    btnPrimary: {
-        background: colors.accent,
-        color: "#0c0c10",
-        borderColor: colors.accent,
-    },
-    btnGhost: {
-        background: "transparent",
-        color: colors.text,
-        borderColor: colors.border,
-    },
-    errorPanel: {
-        border: "1px solid rgba(255, 107, 107, 0.4)",
-        background: "rgba(255, 107, 107, 0.05)",
-        borderRadius: 0,
-        padding: "14px 16px",
-        color: colors.danger,
-        fontSize: 14,
-    },
-    errorList: {
-        margin: "6px 0 0 18px",
-        padding: 0,
-    },
-    footerNote: {
-        marginTop: 16,
-        display: "flex",
-        gap: 8,
-        alignItems: "center",
-        justifyContent: "center",
-        fontSize: 12,
-        color: "rgba(233, 233, 240, 0.6)",
-        flexWrap: "wrap",
-    },
-    footerLogo: {
-        height: 14,
-        width: "auto",
-        display: "inline-block",
-        opacity: 0.8,
-    },
-    footerLink: {
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 6,
-        color: "rgba(233, 233, 240, 0.8)",
-        textDecoration: "none",
-    },
-};
-export { colors };
-/**
- * CSS-строка для инъекции в Shadow DOM.
- * Содержит reset и базовые стили для изоляции.
- */
+// The stylesheet travels with the component so consumers do not need a CSS loader.
 export const shadowStyles = `
-  :host {
-    all: initial;
-    display: block;
-    font-family: "IBM Plex Sans", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-    color: ${colors.text};
-    color-scheme: dark;
-    box-sizing: border-box;
+.calculator {
+  all: initial;
+  --border: #363641;
+  --surface: #0f0f18;
+  --muted: #b0b0c1;
+  --accent: #8ae0ff;
+  display: block;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 1200px;
+  color: #e9e9f0;
+  color-scheme: dark;
+  font:
+    16px/1.4 "IBM Plex Sans",
+    Inter,
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  text-align: left;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+select {
+  cursor: pointer;
+}
+button,
+input,
+select,
+output {
+  border: 1px solid var(--border);
+  border-radius: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.card {
+  min-width: 0;
+  padding: 28px;
+  background: #18181b;
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 45%);
+}
+
+.shapes,
+.materials,
+.fields {
+  display: grid;
+  gap: 12px;
+}
+.shapes {
+  grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.shapes button {
+  min-height: 52px;
+  padding: 10px 12px;
+  background: #000;
+  font-size: 14px;
+}
+.shapes button[aria-pressed="true"] {
+  border-color: #f0f0f5;
+  font-weight: 600;
+}
+button:hover,
+a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+  gap: 20px;
+}
+.drawing-panel,
+.drawing {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  border: 1px solid var(--border);
+}
+.drawing-panel,
+label {
+  background: rgb(255 255 255 / 2%);
+}
+.drawing {
+  width: 100%;
+  background: #000;
+  border-style: dashed;
+}
+.drawing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 520px;
+}
+
+form {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+}
+.materials {
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+}
+.fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+}
+label,
+.weight {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+label,
+.weight span {
+  color: var(--muted);
+  font-size: 13px;
+}
+label {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+}
+.fields label {
+  padding: 8px 10px;
+}
+input,
+select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  background: var(--surface);
+  color: #e9e9f0;
+  font-size: 16px;
+}
+
+.result,
+.actions,
+footer,
+footer a {
+  display: flex;
+  flex-wrap: wrap;
+}
+.result {
+  align-items: flex-end;
+  gap: 12px;
+}
+.weight {
+  flex: 1 1 130px;
+}
+output {
+  min-height: 56px;
+  padding: 8px 16px;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.actions {
+  gap: 10px;
+}
+.actions button {
+  padding: 12px 20px;
+  min-height: 56px;
+  font-size: 15px;
+  font-weight: 600;
+}
+button[type="submit"] {
+  background: #f0f0f5;
+  border-color: #f0f0f5;
+  color: #0c0c10;
+}
+button[type="submit"]:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+button[type="reset"] {
+  background: transparent;
+}
+
+.errors {
+  padding: 14px 16px;
+  border: 1px solid #995757;
+  color: #ff9999;
+  font-size: 14px;
+}
+.errors p {
+  margin: 0;
+}
+.errors ul {
+  margin: 6px 0 0;
+  padding-inline-start: 20px;
+}
+
+footer {
+  margin-top: 16px;
+  justify-content: center;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+footer a {
+  align-items: center;
+  gap: 6px;
+  color: #d3d3de;
+}
+footer svg {
+  display: inline-block;
+  height: 14px;
+  width: auto;
+}
+@container (max-width: 960px) {
+  .card {
+    padding: 20px;
   }
-  
-  *, *::before, *::after {
-    box-sizing: inherit;
+  .body {
+    grid-template-columns: minmax(0, 1fr);
   }
-  
-  /* Reset наследуемых стилей */
-  input, select, button, textarea {
-    font: inherit;
-    color: inherit;
+  .drawing svg {
+    max-height: 280px;
   }
+}
+@container (max-width: 420px) {
+  .card {
+    padding: 12px;
+  }
+  .drawing svg {
+    max-height: 190px;
+  }
+}
 `;

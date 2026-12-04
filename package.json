@@ -1,14 +1,13 @@
 {
   "name": "expotion-metal-calculator",
-  "version": "0.1.9",
-  "private": false,
+  "version": "0.1.10",
   "type": "module",
-  "description": "Калькулятор массы металлопроката на Next.js 15.5.7 (TS) с встроенными данными. Пересобран из Ringil Django-пакета под Next.",
+  "description": "React-компонент и функции для расчёта массы металлопроката по размерам профиля и плотности материала.",
   "license": "MIT",
   "homepage": "https://expotion.tech",
   "repository": {
     "type": "git",
-    "url": "https://github.com/izumitellur/expotion-metal-calculator.git"
+    "url": "git+https://github.com/expotion/expotion-metal-calculator.git"
   },
   "author": "expotion",
   "keywords": [
@@ -40,33 +39,30 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "node scripts/prepare-dist.mjs && tsc -p tsconfig.build.json",
     "build:demo": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepublishOnly": "npm run build"
+    "test": "npm run build && node --test",
+    "prepack": "npm run build",
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
   },
-  "peerDependenciesMeta": {
-    "react-dom": {
-      "optional": true
-    }
-  },
   "devDependencies": {
     "@types/node": "^22.7.5",
-    "@types/react": "^18.3.9",
-    "@types/react-dom": "^18.3.0",
-    "eslint": "^8.57.0",
-    "eslint-config-next": "15.5.7",
-    "next": "15.5.7",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.0",
+    "next": "16.5.0",
     "prettier": "^3.7.4",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "typescript": "5.9.2"
   }
 }

@@ -1,4 +1,4 @@
-// Generated from Django db.sqlite3; embedded Russian labels.
+// Каталог исходного Django-приложения. Плотности указаны в кг/м³.
 export type MetalShape = { id: number; name: string };
 export type Metal = { id: number; name: string; density: number };
 export type MetalAlloy = { id: number; name: string; density: number; metalId: number };

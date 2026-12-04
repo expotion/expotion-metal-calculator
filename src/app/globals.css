@@ -8,9 +8,16 @@ body {
 }
 
 .page {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 48px 16px;
+  width: min(100% - 32px, 1200px);
+  margin: clamp(16px, 4vw, 48px) auto;
+}
+
+.page h1 {
+  margin: 0 0 16px;
+}
+
+.page img {
+  display: block;
+  width: 100%;
+  height: auto;
 }

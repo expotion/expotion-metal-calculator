@@ -1,37 +1,16 @@
 "use client";
-import { jsx as _jsx } from "react/jsx-runtime";
-import { useRef, useEffect, useState } from "react";
+import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
+import { useCallback, useState } from "react";
 import { createPortal } from "react-dom";
-/**
- * Изолирует children в Shadow DOM для предотвращения утечки стилей.
- * Стили калькулятора не влияют на хост, стили хоста не влияют на калькулятор.
- */
 export function IsolatedRoot({ children, styles, cssVars, fallback }) {
-    const hostRef = useRef(null);
-    const [shadowRoot, setShadowRoot] = useState(null);
-    useEffect(() => {
-        if (!hostRef.current)
-            return;
-        // Если shadow уже создан — используем его
-        if (hostRef.current.shadowRoot) {
-            setShadowRoot(hostRef.current.shadowRoot);
-            return;
-        }
-        const shadow = hostRef.current.attachShadow({ mode: "open" });
-        // Инъекция базовых стилей
-        if (styles) {
-            const styleEl = document.createElement("style");
-            styleEl.textContent = styles;
-            shadow.appendChild(styleEl);
-        }
-        setShadowRoot(shadow);
-    }, [styles]);
-    // Применяем CSS-переменные к хосту
-    const hostStyle = {
-        display: "contents",
-        ...(cssVars
-            ? Object.fromEntries(Object.entries(cssVars).map(([k, v]) => [`--emc-${k}`, v]))
-            : {}),
-    };
-    return (_jsx("div", { ref: hostRef, style: hostStyle, children: shadowRoot ? createPortal(children, shadowRoot) : fallback }));
+    const [root, setRoot] = useState(null);
+    const attach = useCallback((host) => {
+        var _a;
+        if (host)
+            setRoot((_a = host.shadowRoot) !== null && _a !== void 0 ? _a : host.attachShadow({ mode: "open" }));
+    }, []);
+    const variables = Object.fromEntries(Object.entries(cssVars !== null && cssVars !== void 0 ? cssVars : {}).map(([key, value]) => [`--emc-${key}`, value]));
+    return (_jsx("div", { ref: attach, style: { display: "contents", ...variables }, children: root
+            ? createPortal(_jsxs(_Fragment, { children: [styles && _jsx("style", { children: styles }), children] }), root)
+            : fallback }));
 }

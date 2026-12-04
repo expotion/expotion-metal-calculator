@@ -1,4 +1,4 @@
-export { MetalCalculator } from "./components/MetalCalculator";
-export { IsolatedRoot } from "./components/IsolatedRoot";
-export { calculateWeight, defaultInput } from "./lib/calculator";
-export { metalAlloys, metals, metalShapes } from "./lib/data";
+export { MetalCalculator } from "./components/MetalCalculator.js";
+export { IsolatedRoot } from "./components/IsolatedRoot.js";
+export { calculateWeight, defaultInput } from "./lib/calculator.js";
+export { metalAlloys, metals, metalShapes } from "./lib/data.js";
